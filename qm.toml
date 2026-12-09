@@ -1,0 +1,266 @@
+# happiFixes: HappiCroco's fixes for vanilla bugs, each an option (config.toml). Split out of
+# happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
+# savedByCover and findValidSiggy on top of ours.
+[manifest]
+version = "1.0.0"
+priority = 3
+
+[publish]
+repository = "HappiCroco/happi-fixes"
+asset = "happiFixes.zip"
+summary = "Fixes for vanilla bugs, each an option: best cover counts, vehicles turn the short way, melee gear works, and more."
+channel = "stable"
+
+# ---------------------------------------------------------------------------
+# Lua files (package.preload; loaded by the require list below)
+# ---------------------------------------------------------------------------
+[[patches]]
+[patches.module]
+source = "script_happiFixes.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/happiFixes"
+
+[[patches]]
+[patches.module]
+source = "script_coverFix.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/coverFix"
+
+[[patches]]
+[patches.module]
+source = "script_vehicleTurn.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/vehicleTurn"
+
+[[patches]]
+[patches.module]
+source = "script_signaller.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/signaller"
+
+[[patches]]
+[patches.module]
+source = "script_crewCamNets.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/crewCamNets"
+
+[[patches]]
+[patches.module]
+source = "script_melee.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/melee"
+
+[[patches]]
+[patches.module]
+source = "script_parrySprites.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/parrySprites"
+
+[[patches]]
+[patches.copy]
+target = "main.lua"
+position = "append"
+payload = '''
+require("includes/mods/happiFixes/happiFixes")
+require("includes/mods/happiFixes/coverFix")
+require("includes/mods/happiFixes/vehicleTurn")
+require("includes/mods/happiFixes/signaller")
+require("includes/mods/happiFixes/crewCamNets")
+require("includes/mods/happiFixes/melee")
+require("includes/mods/happiFixes/parrySprites")
+'''
+
+# ---------------------------------------------------------------------------
+# In-place game patches (each checks its option at runtime)
+# ---------------------------------------------------------------------------
+
+# vehicleTurnFix: the two turning steps in vehicle movement (driving, and a stopped vehicle
+# aiming its body gun). happiFixes.turnVehicle() does the turn and returns true when the option
+# is on; otherwise vanilla's own step runs in the elseif/else that follow.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = "if(player.deployedVehicles[i].intendedRotation > player.deployedVehicles[i].rotation) then"
+position = "at"
+payload = "if happiFixes and happiFixes.turnVehicle(player.deployedVehicles[i], dt) then elseif(player.deployedVehicles[i].intendedRotation > player.deployedVehicles[i].rotation) then"
+match_indent = true
+times = 2
+
+# crewCamNets: the cam net placement check (main.lua, mousePrompt 42). A crewed vehicle
+# near the spot counts as the soldier vanilla asks for.
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = '''
+elseif(mousePrompt == 42) then
+--still has enough tp?
+if(player.tp >= 5) then
+-- if we got a siggy
+if(alliedNearby2(x+player.screenx, y+player.screeny)> 0) then
+'''
+position = "at"
+payload = '''
+elseif(mousePrompt == 42) then
+--still has enough tp?
+if(player.tp >= 5) then
+-- if we got a siggy
+if((happiFixes and happiFixes.camNetHelpers(x+player.screenx, y+player.screeny) or alliedNearby2(x+player.screenx, y+player.screeny))> 0) then
+'''
+match_indent = true
+times = 1
+
+# rightCtrlFix: love.keypressed starts group assigning on "rctrl" or "lctrl", but keyreleased
+# only ends it on "lctrl" (or "ctrl"), so after Right Ctrl the mode stayed on.
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = 'if(key == "lctrl" or key == "ctrl") then'
+position = "at"
+payload = 'if(key == "lctrl" or key == "ctrl" or (key == "rctrl" and happiFixes and happiFixes.on("rightCtrlFix"))) then'
+match_indent = true
+times = 1
+
+# tacReloadCost: mnb2TacReloadButton (mnb2.lua) checks player.tp >= 1 and says "[1 tp]" but
+# never takes it. Taken right after the order is given (an officer is on the field).
+[[patches]]
+[patches.pattern]
+target = "includes/mnb2.lua"
+pattern = 'clone_sfx4 = _G["tacReloadOrder"..randNbr(4)]:clone()'
+position = "after"
+payload = 'if happiFixes and happiFixes.on("tacReloadCost") then player.tp = player.tp - 1 end'
+match_indent = true
+times = 1
+
+# meleeItems: cqc() (urb_engine.lua) never reads the knife or the brass knuckles bought in the
+# gear menu. Attack skill before the obstruction penalty, damage right after its roll.
+[[patches]]
+[patches.pattern]
+target = "includes/urb_engine.lua"
+pattern = "local obstruction = checkObstruction(attacker)"
+position = "before"
+payload = "if happiFixes then aSkill = happiFixes.meleeSkill(attacker, aSkill) end"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "includes/urb_engine.lua"
+pattern = "local damage = randNbr(attacker.hthDamage)"
+position = "after"
+payload = "if happiFixes then damage = happiFixes.meleeDamage(attacker, damage) end"
+match_indent = true
+times = 1
+
+# converterGear: createSS, createVolksSturm and createOfficer (ai.lua) turn soldier i into an
+# SS man / Volkssturm / officer, but their machine-gun roll (and the SS G43/G98 roll) arms
+# player.deployedTroops[#player.deployedTroops], the last man in the list. happiFixes.gearTo(i)
+# gives it to soldier i. Anchored on the roll's own odds: SS "<= 10", Volkssturm and officer
+# "<= 1"; the spawn function's correct copy uses "== 1" and is not touched.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = '''
+if(randNbr(100) <= 10) then
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "zb26")
+else
+if(randNbr(100) < 70) then
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "mg42")
+else
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "mg34")
+'''
+position = "at"
+payload = '''
+local hfMan = happiFixes and happiFixes.gearTo(i) or #player.deployedTroops
+if(randNbr(100) <= 10) then
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "zb26")
+else
+if(randNbr(100) < 70) then
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "mg42")
+else
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "mg34")
+'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = '''
+if(randNbr(100) <= 1) then
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "zb26")
+else
+if(randNbr(100) < 70) then
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "mg42")
+else
+player.deployedTroops[#player.deployedTroops].spec = "gunner"
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "mg34")
+'''
+position = "at"
+payload = '''
+local hfMan = happiFixes and happiFixes.gearTo(i) or #player.deployedTroops
+if(randNbr(100) <= 1) then
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "zb26")
+else
+if(randNbr(100) < 70) then
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "mg42")
+else
+player.deployedTroops[hfMan].spec = "gunner"
+weaponCreator(player.deployedTroops[hfMan].weapon, "mg34")
+'''
+match_indent = true
+times = 2
+
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = '''
+if(randNbr(200) <= 2) then
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "g98")
+else
+weaponCreator(player.deployedTroops[#player.deployedTroops].weapon, "g43")
+'''
+position = "at"
+payload = '''
+local hfMan = happiFixes and happiFixes.gearTo(i) or #player.deployedTroops
+if(randNbr(200) <= 2) then
+weaponCreator(player.deployedTroops[hfMan].weapon, "g98")
+else
+weaponCreator(player.deployedTroops[hfMan].weapon, "g43")
+'''
+match_indent = true
+times = 1
+
+# SS health, a clean-up only (no option, nothing changes in play): createSS adds 45 to health
+# twice, once with maxHealth and once after morale, so an SS man starts 45 over his maximum.
+# Players take that as how tough the SS are (the wiki gives Waffen SS "120+"), so the result
+# stays; it is just added once, as +90. If the game ever fixes this itself, the pattern no
+# longer matches and the patch drops out.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = '''
+player.deployedTroops[i].maxHealth = player.deployedTroops[i].maxHealth + 45
+player.deployedTroops[i].health = player.deployedTroops[i].health + 45
+player.deployedTroops[i].skill = player.deployedTroops[i].skill + 10
+player.deployedTroops[i].morale = player.deployedTroops[i].morale + 45
+player.deployedTroops[i].health = player.deployedTroops[i].health + 45
+'''
+position = "at"
+payload = '''
+player.deployedTroops[i].maxHealth = player.deployedTroops[i].maxHealth + 45
+player.deployedTroops[i].health = player.deployedTroops[i].health + 90
+player.deployedTroops[i].skill = player.deployedTroops[i].skill + 10
+player.deployedTroops[i].morale = player.deployedTroops[i].morale + 45
+'''
+match_indent = true
+times = 1

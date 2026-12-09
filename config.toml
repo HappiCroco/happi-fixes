@@ -1,0 +1,16 @@
+# HappiCroco's Fixes: one option per fix. Defaults also in script_happiFixes.lua (DEFAULTS): keep them in step.
+# Descriptions stay short, like the game's own tooltips; the code comments hold the details.
+name = "HappiCroco's Fixes"
+
+options = [
+  { id = "coverFix",       label = "Best cover counts",       type = "checkbox", default = true,  description = "Overlapping cover: roll against the best one instead of the first one found" },
+  { id = "vehicleTurnFix", label = "Vehicles turn short way", type = "checkbox", default = true,  description = "Vehicles turn the short way round" },
+  { id = "betterSiggy",    label = "Best signaller calls",    type = "checkbox", default = true,  description = "Radio calls use your most experienced signaller" },
+  { id = "crewCamNets",    label = "Crews lay cam nets",      type = "checkbox", default = false, description = "A crewed vehicle can lay a cam net over itself" },
+  { id = "rightCtrlFix",   label = "Right Ctrl lets go",      type = "checkbox", default = true,  description = "Releasing Right Ctrl ends group assigning, like Left Ctrl" },
+  { id = "tacReloadCost",  label = "Tactical reload costs 1 tp", type = "checkbox", default = true, description = "The tactical reload takes the 1 TP its button asks for" },
+  { id = "meleeItems",     label = "Knife and knuckles work", type = "checkbox", default = true,  description = "The knife adds up to 25 melee damage, brass knuckles +10 melee skill" },
+  { id = "converterGear",  label = "Germans keep their guns", type = "checkbox", default = true,  description = "An SS man, Volkssturm or officer who rolls a better gun gets it himself" },
+  { id = "parrySprites",   label = "Parries face the enemy",  type = "checkbox", default = true,  description = "Turns the six parry sprites that face backwards" },
+  { id = "debug",          label = "Debug log",               type = "checkbox", default = false, description = "Print what each fix does to the console (for testing only)" },
+]
