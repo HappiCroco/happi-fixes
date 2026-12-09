@@ -7,7 +7,7 @@ priority = 3
 
 [publish]
 repository = "HappiCroco/happi-fixes"
-asset = "happi_fixes.zip"
+asset = "happi-fixes.zip"
 summary = "Fixes for vanilla bugs, each an option: best cover counts, vehicles turn the short way, melee gear works, and more."
 channel = "stable"
 

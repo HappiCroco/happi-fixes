@@ -13,8 +13,8 @@ happiFixes = happiFixes or {}
 local HF = happiFixes
 
 -- The mod id (QuarterMaster keeps options under it). The registry only lists lowercase ids, so it is
--- happi_fixes since 1.0.1; the Lua global stays happiFixes.
-HF.MOD = "happi_fixes"
+-- happi-fixes since 1.0.1; the Lua global stays happiFixes.
+HF.MOD = "happi-fixes"
 
 -- Used when QuarterMaster has no saved value yet. Keep in step with config.toml.
 local DEFAULTS = {
