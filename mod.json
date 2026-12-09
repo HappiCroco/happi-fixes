@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "id": "happiFixes",
+  "id": "happi_fixes",
   "name": "HappiCroco's Fixes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Fixes for vanilla bugs, each an option: overlapping cover rolls against the best one, vehicles turn the short way, radio calls go to your most experienced signaller, crewed vehicles can lay cam nets, Right Ctrl lets go, tactical reload costs its 1 TP, the knife and brass knuckles work, converted Germans keep the gun they rolled, parry sprites face the enemy. Needs no other mod.",
   "category": "Gameplay",
   "tags": ["fixes", "bugfix", "classic", "campaign"],
@@ -10,7 +10,7 @@
     "HappiCroco"
   ],
   "homepage": "https://github.com/HappiCroco/happi-fixes",
-  "update_keys": ["GitHub:HappiCroco/happi-fixes#happiFixes.zip"],
+  "update_keys": ["GitHub:HappiCroco/happi-fixes#happi_fixes.zip"],
   "enabled": true,
   "relationships": {
     "load_after": ["happiTweaks"],

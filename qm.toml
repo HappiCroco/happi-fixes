@@ -2,12 +2,12 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.0.0"
+version = "1.0.1"
 priority = 3
 
 [publish]
 repository = "HappiCroco/happi-fixes"
-asset = "happiFixes.zip"
+asset = "happi_fixes.zip"
 summary = "Fixes for vanilla bugs, each an option: best cover counts, vehicles turn the short way, melee gear works, and more."
 channel = "stable"
 

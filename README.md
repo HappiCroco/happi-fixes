@@ -19,4 +19,4 @@ other mod.
 ## Install
 
 In the QuarterMaster launcher: Mods > Browse, find HappiCroco's Fixes, install it and tick it in your profile.
-Or download `happiFixes.zip` from the latest release and unpack it into your mods folder.
+Or download `happi_fixes.zip` from the latest release and unpack it into your mods folder.
