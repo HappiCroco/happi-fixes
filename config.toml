@@ -12,5 +12,7 @@ options = [
   { id = "meleeItems",     label = "Knife and knuckles work", type = "checkbox", default = true,  description = "The knife adds up to 25 melee damage, brass knuckles +10 melee skill" },
   { id = "converterGear",  label = "Germans keep their guns", type = "checkbox", default = true,  description = "An SS man, Volkssturm or officer who rolls a better gun gets it himself" },
   { id = "parrySprites",   label = "Parries face the enemy",  type = "checkbox", default = true,  description = "Turns the six parry sprites that face backwards" },
+  { id = "vehicleSpotFix", label = "Soldiers spot all vehicles", type = "checkbox", default = true, description = "Soldiers can target any enemy vehicle, Goliaths included, nearest first" },
+  { id = "wreckRelease",   label = "Soldiers let go of wrecks", type = "checkbox", default = true, description = "A soldier stops aiming at a destroyed vehicle and finds a new target" },
   { id = "debug",          label = "Debug log",               type = "checkbox", default = false, description = "Print what each fix does to the console (for testing only)" },
 ]

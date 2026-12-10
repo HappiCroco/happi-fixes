@@ -2,13 +2,13 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.0.1"
+version = "1.1.0"
 priority = 3
 
 [publish]
 repository = "HappiCroco/happi-fixes"
 asset = "happi-fixes.zip"
-summary = "Fixes for vanilla bugs, each an option: best cover counts, vehicles turn the short way, melee gear works, and more."
+summary = "Fixes for vanilla bugs, each an option: best cover counts, soldiers engage Goliaths and other vehicles, vehicles turn the short way, melee gear works, and more."
 channel = "stable"
 
 # ---------------------------------------------------------------------------
@@ -57,6 +57,12 @@ before = "main.lua"
 name = "includes/mods/happiFixes/parrySprites"
 
 [[patches]]
+[patches.module]
+source = "script_vehicleTargets.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/vehicleTargets"
+
+[[patches]]
 [patches.copy]
 target = "main.lua"
 position = "append"
@@ -68,6 +74,7 @@ require("includes/mods/happiFixes/signaller")
 require("includes/mods/happiFixes/crewCamNets")
 require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
+require("includes/mods/happiFixes/vehicleTargets")
 '''
 
 # ---------------------------------------------------------------------------
@@ -237,6 +244,40 @@ weaponCreator(player.deployedTroops[hfMan].weapon, "g98")
 else
 weaponCreator(player.deployedTroops[hfMan].weapon, "g43")
 '''
+match_indent = true
+times = 1
+
+# vehicleSpotFix (script_vehicleTargets.lua): soldierAI's vehicle search loops over
+# player.deployedVehicles[u] but its "nearer?" check measured player.deployedTroops[u].
+# happiFixes.spotVehicle(u) gives the vehicle when the option is on, nil (vanilla) when off.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = "if(distanceCheck2(soldier, player.deployedTroops[u]) < soldier.targetDistance) then"
+position = "at"
+payload = "if(distanceCheck2(soldier, happiFixes and happiFixes.spotVehicle(u) or player.deployedTroops[u]) < soldier.targetDistance) then"
+match_indent = true
+times = 1
+
+# vehicleSpotFix, the flamer's range check after that loop: it read the loop's u once the loop
+# had ended. happiFixes.pickedVehicle(soldier) gives the vehicle he picked.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = "if((soldier.flamer > 0 and distanceCheck2(soldier, player.deployedVehicles[u]) < 350) or soldier.flamer == 0) then"
+position = "at"
+payload = "if((soldier.flamer > 0 and distanceCheck2(soldier, happiFixes and happiFixes.pickedVehicle(soldier) or player.deployedVehicles[u]) < 350) or soldier.flamer == 0) then"
+match_indent = true
+times = 1
+
+# wreckRelease (script_vehicleTargets.lua): the branch where the vehicle a soldier aims at is
+# out of sight or dead. Vanilla kept aim and target, so a wreck held him for good.
+[[patches]]
+[patches.pattern]
+target = "includes/ai.lua"
+pattern = 'ltDebug(soldier, "los is NO good")'
+position = "after"
+payload = "if happiFixes then happiFixes.releaseVehicle(soldier) end"
 match_indent = true
 times = 1
 
