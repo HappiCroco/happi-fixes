@@ -2,7 +2,7 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.1.0"
+version = "1.2.0"
 priority = 3
 
 [publish]
@@ -63,6 +63,12 @@ before = "main.lua"
 name = "includes/mods/happiFixes/vehicleTargets"
 
 [[patches]]
+[patches.module]
+source = "script_ribbonPages.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/ribbonPages"
+
+[[patches]]
 [patches.copy]
 target = "main.lua"
 position = "append"
@@ -75,6 +81,7 @@ require("includes/mods/happiFixes/crewCamNets")
 require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
 require("includes/mods/happiFixes/vehicleTargets")
+require("includes/mods/happiFixes/ribbonPages")
 '''
 
 # ---------------------------------------------------------------------------
@@ -113,6 +120,28 @@ if(player.tp >= 5) then
 -- if we got a siggy
 if((happiFixes and happiFixes.camNetHelpers(x+player.screenx, y+player.screeny) or alliedNearby2(x+player.screenx, y+player.screeny))> 0) then
 '''
+match_indent = true
+times = 1
+
+# ribbonPages: the Career page's ribbon grid (drawState1) and its tooltips (buttonUpdateMenu)
+# each loop over 72 slots from the first ribbon; the game has 96. They start from the page's
+# first ribbon instead (happiFixes.ribbonFrom: 1 unless there are more than 72 and a later page
+# is shown; script_ribbonPages.lua).
+[[patches]]
+[patches.pattern]
+target = "includes/drawFiles.lua"
+pattern = "for i=1, 72, 1 do"
+position = "at"
+payload = "for i=(happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1), (happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1) + 71, 1 do"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "includes/urb_engine.lua"
+pattern = "for i=1, 72, 1 do"
+position = "at"
+payload = "for i=(happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1), (happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1) + 71, 1 do"
 match_indent = true
 times = 1
 

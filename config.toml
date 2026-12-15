@@ -14,5 +14,6 @@ options = [
   { id = "parrySprites",   label = "Parries face the enemy",  type = "checkbox", default = true,  description = "Turns the six parry sprites that face backwards" },
   { id = "vehicleSpotFix", label = "Soldiers spot all vehicles", type = "checkbox", default = true, description = "Soldiers can target any enemy vehicle, Goliaths included, nearest first" },
   { id = "wreckRelease",   label = "Soldiers let go of wrecks", type = "checkbox", default = true, description = "A soldier stops aiming at a destroyed vehicle and finds a new target" },
+  { id = "ribbonPages",    label = "Ribbon pages",            type = "checkbox", default = true,  description = "With more than 72 ribbons the Career page gets pages, so none are hidden" },
   { id = "debug",          label = "Debug log",               type = "checkbox", default = false, description = "Print what each fix does to the console (for testing only)" },
 ]

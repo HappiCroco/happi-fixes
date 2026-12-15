@@ -16,6 +16,7 @@ other mod.
 | Germans keep their guns | An SS man, Volkssturm or officer who rolls a machine gun (or the SS G43/G98) gets it himself. Before, it went to whoever was last in the soldier list, sometimes one of your own men. | on |
 | Parries face the enemy | Six parry sprites (SS, officer, Luftwaffe, Jäger, Volksgrenadier, Volkssturm) faced backwards; they are turned round. | on |
 | Soldiers spot all vehicles | Soldiers can target every enemy vehicle, nearest first. Before, the vehicle search measured the wrong list, so vehicles late in the list (Goliaths most of all) were often never picked; flamers never took on vehicles at all. Works for both sides. | on |
+| Ribbon pages | The Career page has room for 72 ribbons, but the game has 96: past 72, the rest were never shown. With more than 72, a page switch appears beside the ribbons. | on |
 | Soldiers let go of wrecks | A soldier aiming at a vehicle that gets destroyed or drives out of sight drops it and looks for a new target. Before, he stayed locked on the wreck and stopped fighting until you gave him a move order. | on |
 
 ## Install

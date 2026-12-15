@@ -5,7 +5,7 @@
 -- Needs no other mod: options are read here, not through modLibrary.
 -- Fixes with a file of their own: coverFix, vehicleTurnFix (script_vehicleTurn),
 -- betterSiggy (script_signaller), crewCamNets, meleeItems (script_melee),
--- parrySprites, vehicleSpotFix + wreckRelease (script_vehicleTargets). Fixes that are only a qm.toml patch (its comments explain them):
+-- parrySprites, vehicleSpotFix + wreckRelease (script_vehicleTargets), ribbonPages. Fixes that are only a qm.toml patch (its comments explain them):
 -- rightCtrlFix, tacReloadCost, converterGear (gearTo below). qm.toml also tidies
 -- createSS's double health add (same +90 as vanilla, in one line; no option).
 -- =========================================================
@@ -29,6 +29,7 @@ local DEFAULTS = {
     parrySprites = true,
     vehicleSpotFix = true,
     wreckRelease = true,
+    ribbonPages = true,
     debug = false,
 }
 
