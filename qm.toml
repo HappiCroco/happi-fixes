@@ -2,7 +2,7 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.2.0"
+version = "1.3.0"
 priority = 3
 
 [publish]
@@ -69,6 +69,12 @@ before = "main.lua"
 name = "includes/mods/happiFixes/ribbonPages"
 
 [[patches]]
+[patches.module]
+source = "script_treeGhosts.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/treeGhosts"
+
+[[patches]]
 [patches.copy]
 target = "main.lua"
 position = "append"
@@ -82,6 +88,7 @@ require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
 require("includes/mods/happiFixes/vehicleTargets")
 require("includes/mods/happiFixes/ribbonPages")
+require("includes/mods/happiFixes/treeGhosts")
 '''
 
 # ---------------------------------------------------------------------------
@@ -142,6 +149,31 @@ target = "includes/urb_engine.lua"
 pattern = "for i=1, 72, 1 do"
 position = "at"
 payload = "for i=(happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1), (happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1) + 71, 1 do"
+match_indent = true
+times = 1
+
+# treeGhosts (script_treeGhosts.lua): drawState0 draws the trees after the soldiers, so a man
+# under one is hidden. The forest loop runs with a shader that fades each tree around allied
+# soldiers. Anchored on the loop's first two lines (the LOS loop further down starts the same
+# but has no "--shadows") and on the top particles right after it.
+[[patches]]
+[patches.pattern]
+target = "includes/drawFiles.lua"
+pattern = '''
+for n=1, #player.forest, 1 do
+--shadows
+'''
+position = "before"
+payload = "if happiFixes and happiFixes.treeGhostsBegin then happiFixes.treeGhostsBegin() end"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "includes/drawFiles.lua"
+pattern = "if(#player.topParticles > 0) then"
+position = "before"
+payload = "if happiFixes and happiFixes.treeGhostsEnd then happiFixes.treeGhostsEnd() end"
 match_indent = true
 times = 1
 

@@ -4,8 +4,8 @@
 -- happiTweaks on 2026-12-08 so the fixes can be played without the tweaks.
 -- Needs no other mod: options are read here, not through modLibrary.
 -- Fixes with a file of their own: coverFix, vehicleTurnFix (script_vehicleTurn),
--- betterSiggy (script_signaller), crewCamNets, meleeItems (script_melee),
--- parrySprites, vehicleSpotFix + wreckRelease (script_vehicleTargets), ribbonPages. Fixes that are only a qm.toml patch (its comments explain them):
+-- betterSiggy (script_signaller), crewCamNets + netsStayPut (script_crewCamNets), meleeItems (script_melee),
+-- parrySprites, vehicleSpotFix + wreckRelease (script_vehicleTargets), ribbonPages, treeGhosts. Fixes that are only a qm.toml patch (its comments explain them):
 -- rightCtrlFix, tacReloadCost, converterGear (gearTo below). qm.toml also tidies
 -- createSS's double health add (same +90 as vanilla, in one line; no option).
 -- =========================================================
@@ -22,6 +22,8 @@ local DEFAULTS = {
     vehicleTurnFix = true,
     betterSiggy = true,
     crewCamNets = false,
+    netsStayPut = true,
+    treeGhosts = true,
     rightCtrlFix = true,
     tacReloadCost = true,
     meleeItems = true,
