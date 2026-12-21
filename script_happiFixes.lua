@@ -4,10 +4,11 @@
 -- happiTweaks on 2026-12-08 so the fixes can be played without the tweaks.
 -- Needs no other mod: options are read here, not through modLibrary.
 -- Fixes with a file of their own: coverFix, vehicleTurnFix (script_vehicleTurn),
--- betterSiggy (script_signaller), crewCamNets + netsStayPut (script_crewCamNets), meleeItems (script_melee),
--- parrySprites, vehicleSpotFix + wreckRelease (script_vehicleTargets), ribbonPages, treeGhosts. Fixes that are only a qm.toml patch (its comments explain them):
--- rightCtrlFix, tacReloadCost, converterGear (gearTo below). qm.toml also tidies
--- createSS's double health add (same +90 as vanilla, in one line; no option).
+-- betterSiggy (script_signaller), crewCamNets (script_crewCamNets), meleeItems (script_melee),
+-- parrySprites, treeGhosts. Fixes that are only a qm.toml patch (its comments explain them):
+-- rightCtrlFix, tacReloadCost, converterGear (gearTo below).
+-- Game 1.0 fixed the vehicle search, wreck release and ribbon pages itself, so those
+-- fixes (vehicleSpotFix, wreckRelease, ribbonPages) are gone.
 -- =========================================================
 happiFixes = happiFixes or {}
 local HF = happiFixes
@@ -22,16 +23,12 @@ local DEFAULTS = {
     vehicleTurnFix = true,
     betterSiggy = true,
     crewCamNets = false,
-    netsStayPut = true,
     treeGhosts = true,
     rightCtrlFix = true,
     tacReloadCost = true,
     meleeItems = true,
     converterGear = true,
     parrySprites = true,
-    vehicleSpotFix = true,
-    wreckRelease = true,
-    ribbonPages = true,
     debug = false,
 }
 

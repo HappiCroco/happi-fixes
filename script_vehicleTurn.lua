@@ -5,8 +5,9 @@
 -- 350 deg that wants 10 deg turns down through 340 degrees instead of up
 -- through 20. While it turns it doesn't drive, so it also sits still for
 -- the whole long spin.
--- qm.toml patches the two turning steps (driving, and a stopped vehicle
--- aiming its body gun) to call happiFixes.turnVehicle() first. When the
+-- Game 1.0 turns a driving vehicle the short way itself; qm.toml patches the
+-- one turning step left (a stopped vehicle aiming its body gun) to call
+-- happiFixes.turnVehicle() first. When the
 -- option is on it turns by the shorter side and stops exactly on the
 -- heading (no overshoot); when off it returns false and vanilla runs.
 -- (Was happiTweaks' script_vehicleRotation.lua, moved 2026-12-08.)
