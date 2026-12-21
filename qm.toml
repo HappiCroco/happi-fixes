@@ -2,13 +2,13 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.3.0"
+version = "1.4.0"
 priority = 3
 
 [publish]
 repository = "HappiCroco/happi-fixes"
 asset = "happi-fixes.zip"
-summary = "Fixes for vanilla bugs, each an option: best cover counts, soldiers engage Goliaths and other vehicles, vehicles turn the short way, melee gear works, and more."
+summary = "Fixes for vanilla bugs, each an option: best cover counts, vehicles turn the short way, melee gear works, and more."
 channel = "stable"
 
 # ---------------------------------------------------------------------------
@@ -58,18 +58,6 @@ name = "includes/mods/happiFixes/parrySprites"
 
 [[patches]]
 [patches.module]
-source = "script_vehicleTargets.lua"
-before = "main.lua"
-name = "includes/mods/happiFixes/vehicleTargets"
-
-[[patches]]
-[patches.module]
-source = "script_ribbonPages.lua"
-before = "main.lua"
-name = "includes/mods/happiFixes/ribbonPages"
-
-[[patches]]
-[patches.module]
 source = "script_treeGhosts.lua"
 before = "main.lua"
 name = "includes/mods/happiFixes/treeGhosts"
@@ -86,8 +74,6 @@ require("includes/mods/happiFixes/signaller")
 require("includes/mods/happiFixes/crewCamNets")
 require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
-require("includes/mods/happiFixes/vehicleTargets")
-require("includes/mods/happiFixes/ribbonPages")
 require("includes/mods/happiFixes/treeGhosts")
 '''
 
@@ -95,9 +81,9 @@ require("includes/mods/happiFixes/treeGhosts")
 # In-place game patches (each checks its option at runtime)
 # ---------------------------------------------------------------------------
 
-# vehicleTurnFix: the two turning steps in vehicle movement (driving, and a stopped vehicle
-# aiming its body gun). happiFixes.turnVehicle() does the turn and returns true when the option
-# is on; otherwise vanilla's own step runs in the elseif/else that follow.
+# vehicleTurnFix: the turning step of a stopped vehicle aiming its body gun (game 1.0 turns a
+# driving vehicle the short way itself, handleRotation). happiFixes.turnVehicle() does the turn
+# and returns true when the option is on; otherwise vanilla's own step runs in the else that follows.
 [[patches]]
 [patches.pattern]
 target = "includes/ai.lua"
@@ -105,7 +91,7 @@ pattern = "if(player.deployedVehicles[i].intendedRotation > player.deployedVehic
 position = "at"
 payload = "if happiFixes and happiFixes.turnVehicle(player.deployedVehicles[i], dt) then elseif(player.deployedVehicles[i].intendedRotation > player.deployedVehicles[i].rotation) then"
 match_indent = true
-times = 2
+times = 1
 
 # crewCamNets: the cam net placement check (main.lua, mousePrompt 42). A crewed vehicle
 # near the spot counts as the soldier vanilla asks for.
@@ -127,28 +113,6 @@ if(player.tp >= 5) then
 -- if we got a siggy
 if((happiFixes and happiFixes.camNetHelpers(x+player.screenx, y+player.screeny) or alliedNearby2(x+player.screenx, y+player.screeny))> 0) then
 '''
-match_indent = true
-times = 1
-
-# ribbonPages: the Career page's ribbon grid (drawState1) and its tooltips (buttonUpdateMenu)
-# each loop over 72 slots from the first ribbon; the game has 96. They start from the page's
-# first ribbon instead (happiFixes.ribbonFrom: 1 unless there are more than 72 and a later page
-# is shown; script_ribbonPages.lua).
-[[patches]]
-[patches.pattern]
-target = "includes/drawFiles.lua"
-pattern = "for i=1, 72, 1 do"
-position = "at"
-payload = "for i=(happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1), (happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1) + 71, 1 do"
-match_indent = true
-times = 1
-
-[[patches]]
-[patches.pattern]
-target = "includes/urb_engine.lua"
-pattern = "for i=1, 72, 1 do"
-position = "at"
-payload = "for i=(happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1), (happiFixes and happiFixes.ribbonFrom and happiFixes.ribbonFrom() or 1) + 71, 1 do"
 match_indent = true
 times = 1
 
@@ -304,65 +268,6 @@ if(randNbr(200) <= 2) then
 weaponCreator(player.deployedTroops[hfMan].weapon, "g98")
 else
 weaponCreator(player.deployedTroops[hfMan].weapon, "g43")
-'''
-match_indent = true
-times = 1
-
-# vehicleSpotFix (script_vehicleTargets.lua): soldierAI's vehicle search loops over
-# player.deployedVehicles[u] but its "nearer?" check measured player.deployedTroops[u].
-# happiFixes.spotVehicle(u) gives the vehicle when the option is on, nil (vanilla) when off.
-[[patches]]
-[patches.pattern]
-target = "includes/ai.lua"
-pattern = "if(distanceCheck2(soldier, player.deployedTroops[u]) < soldier.targetDistance) then"
-position = "at"
-payload = "if(distanceCheck2(soldier, happiFixes and happiFixes.spotVehicle(u) or player.deployedTroops[u]) < soldier.targetDistance) then"
-match_indent = true
-times = 1
-
-# vehicleSpotFix, the flamer's range check after that loop: it read the loop's u once the loop
-# had ended. happiFixes.pickedVehicle(soldier) gives the vehicle he picked.
-[[patches]]
-[patches.pattern]
-target = "includes/ai.lua"
-pattern = "if((soldier.flamer > 0 and distanceCheck2(soldier, player.deployedVehicles[u]) < 350) or soldier.flamer == 0) then"
-position = "at"
-payload = "if((soldier.flamer > 0 and distanceCheck2(soldier, happiFixes and happiFixes.pickedVehicle(soldier) or player.deployedVehicles[u]) < 350) or soldier.flamer == 0) then"
-match_indent = true
-times = 1
-
-# wreckRelease (script_vehicleTargets.lua): the branch where the vehicle a soldier aims at is
-# out of sight or dead. Vanilla kept aim and target, so a wreck held him for good.
-[[patches]]
-[patches.pattern]
-target = "includes/ai.lua"
-pattern = 'ltDebug(soldier, "los is NO good")'
-position = "after"
-payload = "if happiFixes then happiFixes.releaseVehicle(soldier) end"
-match_indent = true
-times = 1
-
-# SS health, a clean-up only (no option, nothing changes in play): createSS adds 45 to health
-# twice, once with maxHealth and once after morale, so an SS man starts 45 over his maximum.
-# Players take that as how tough the SS are (the wiki gives Waffen SS "120+"), so the result
-# stays; it is just added once, as +90. If the game ever fixes this itself, the pattern no
-# longer matches and the patch drops out.
-[[patches]]
-[patches.pattern]
-target = "includes/ai.lua"
-pattern = '''
-player.deployedTroops[i].maxHealth = player.deployedTroops[i].maxHealth + 45
-player.deployedTroops[i].health = player.deployedTroops[i].health + 45
-player.deployedTroops[i].skill = player.deployedTroops[i].skill + 10
-player.deployedTroops[i].morale = player.deployedTroops[i].morale + 45
-player.deployedTroops[i].health = player.deployedTroops[i].health + 45
-'''
-position = "at"
-payload = '''
-player.deployedTroops[i].maxHealth = player.deployedTroops[i].maxHealth + 45
-player.deployedTroops[i].health = player.deployedTroops[i].health + 90
-player.deployedTroops[i].skill = player.deployedTroops[i].skill + 10
-player.deployedTroops[i].morale = player.deployedTroops[i].morale + 45
 '''
 match_indent = true
 times = 1
