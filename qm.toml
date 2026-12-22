@@ -2,7 +2,7 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.4.0"
+version = "1.5.0"
 priority = 3
 
 [publish]
@@ -63,6 +63,12 @@ before = "main.lua"
 name = "includes/mods/happiFixes/treeGhosts"
 
 [[patches]]
+[patches.module]
+source = "script_repairParts.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/repairParts"
+
+[[patches]]
 [patches.copy]
 target = "main.lua"
 position = "append"
@@ -75,6 +81,7 @@ require("includes/mods/happiFixes/crewCamNets")
 require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
 require("includes/mods/happiFixes/treeGhosts")
+require("includes/mods/happiFixes/repairParts")
 '''
 
 # ---------------------------------------------------------------------------
@@ -90,6 +97,36 @@ target = "includes/ai.lua"
 pattern = "if(player.deployedVehicles[i].intendedRotation > player.deployedVehicles[i].rotation) then"
 position = "at"
 payload = "if happiFixes and happiFixes.turnVehicle(player.deployedVehicles[i], dt) then elseif(player.deployedVehicles[i].intendedRotation > player.deployedVehicles[i].rotation) then"
+match_indent = true
+times = 1
+
+# repairParts (script_repairParts.lua): Classic's toolbox job (classicRepairs.lua) may start at full
+# health while a part is broken, mends one part as it ends, and says so.
+[[patches]]
+[patches.pattern]
+target = "includes/classicRepairs.lua"
+pattern = "if vehicle.health >= vehicle.maxHealth then return noRepairTxt end"
+position = "at"
+payload = "if vehicle.health >= vehicle.maxHealth and not (happiFixes and happiFixes.broken(vehicle)) then return noRepairTxt end"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "includes/classicRepairs.lua"
+pattern = "floatyText(vehicle, classicRepairCompleteTxt:format(hp))"
+position = "at"
+payload = "floatyText(vehicle, happiFixes and happiFixes.repairText(hp, happiFixes.mendPart(vehicle)) or classicRepairCompleteTxt:format(hp))"
+match_indent = true
+times = 1
+
+# ... and the Campaign's, which gives a new vehicle once it is at full health: it may start there.
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = "if(player.deployedVehicles[getNearestAlliedVeh(x+player.screenx, y+player.screeny)].health < player.deployedVehicles[getNearestAlliedVeh(x+player.screenx, y+player.screeny)].maxHealth) then"
+position = "at"
+payload = "if(player.deployedVehicles[getNearestAlliedVeh(x+player.screenx, y+player.screeny)].health < player.deployedVehicles[getNearestAlliedVeh(x+player.screenx, y+player.screeny)].maxHealth or (happiFixes and happiFixes.broken(player.deployedVehicles[getNearestAlliedVeh(x+player.screenx, y+player.screeny)]))) then"
 match_indent = true
 times = 1
 

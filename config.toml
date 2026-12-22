@@ -13,5 +13,6 @@ options = [
   { id = "meleeItems",     label = "Knife and knuckles work", type = "checkbox", default = true,  description = "The knife adds up to 25 melee damage, brass knuckles +10 melee skill" },
   { id = "converterGear",  label = "Germans keep their guns", type = "checkbox", default = true,  description = "An SS man, Volkssturm or officer who rolls a better gun gets it himself" },
   { id = "parrySprites",   label = "Parries face the enemy",  type = "checkbox", default = true,  description = "Turns the six parry sprites that face backwards" },
+  { id = "repairParts",    label = "Toolbox fixes parts",     type = "checkbox", default = true,  description = "Each repair also fixes one broken part, even at full health" },
   { id = "debug",          label = "Debug log",               type = "checkbox", default = false, description = "Print what each fix does to the console (for testing only)" },
 ]

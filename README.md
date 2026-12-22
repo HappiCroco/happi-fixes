@@ -16,6 +16,7 @@ other mod.
 | Knife and knuckles work | The knife adds up to 25 melee damage and brass knuckles +10 melee skill, as their tooltips say. Before, both cost 1 TP and did nothing. | on |
 | Germans keep their guns | An SS man, Volkssturm or officer who rolls a machine gun (or the SS G43/G98) gets it himself. Before, it went to whoever was last in the soldier list, sometimes one of your own men. | on |
 | Parries face the enemy | Six parry sprites (SS, officer, Luftwaffe, Jäger, Volksgrenadier, Volkssturm) faced backwards; they are turned round. | on |
+| Toolbox fixes parts | Since game 1.0 a repair in Classic only gives health back, so a dead machine gun, a broken view port or a blown track stayed broken. Each finished repair now also fixes one broken part, the worst first, and you can repair at full health while something is broken. Hurt crew and lost ammunition, fuel and smoke don't come back. | on |
 
 ## Install
 
