@@ -4,7 +4,7 @@
 --   lovec tools/treeGhostPreview      -> tools/treeGhostPreview/out/tree_ghosts_x2.png
 local HERE = (love.filesystem.getSource():gsub("[/\\]+$", ""))
 local BASE = HERE .. "/../../"
-local SRC = HERE .. "/../../../../vanilla-src"
+local SRC = HERE .. "/../../../../../game-versions/current"
 
 local function readImage(path)
     local f = assert(io.open(path, "rb"), "no " .. path)
