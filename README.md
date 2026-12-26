@@ -17,6 +17,7 @@ other mod.
 | Germans keep their guns | An SS man, Volkssturm or officer who rolls a machine gun (or the SS G43/G98) gets it himself. Before, it went to whoever was last in the soldier list, sometimes one of your own men. | on |
 | Parries face the enemy | Six parry sprites (SS, officer, Luftwaffe, Jäger, Volksgrenadier, Volkssturm) faced backwards; they are turned round. | on |
 | Toolbox fixes parts | Since game 1.0 a repair in Classic only gives health back, so a dead machine gun, a broken view port or a blown track stayed broken. Each finished repair now also fixes one broken part, the worst first, and you can repair at full health while something is broken. Hurt crew and lost ammunition, fuel and smoke don't come back. | on |
+| Spent dynamite goes | Dynamite set by enemy engineers stayed on the ground for the rest of the battle after it blew up. Now it goes, and so does what is left over in a saved battle. | on |
 
 ## Install
 

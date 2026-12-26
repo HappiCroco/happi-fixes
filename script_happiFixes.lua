@@ -5,7 +5,7 @@
 -- Needs no other mod: options are read here, not through modLibrary.
 -- Fixes with a file of their own: coverFix, vehicleTurnFix (script_vehicleTurn),
 -- betterSiggy (script_signaller), crewCamNets (script_crewCamNets), meleeItems (script_melee),
--- parrySprites, treeGhosts, repairParts. Fixes that are only a qm.toml patch (its comments explain them):
+-- parrySprites, treeGhosts, repairParts, tntLeftovers. Fixes that are only a qm.toml patch (its comments explain them):
 -- rightCtrlFix, tacReloadCost, converterGear (gearTo below).
 -- Game 1.0 fixed the vehicle search, wreck release and ribbon pages itself, so those
 -- fixes (vehicleSpotFix, wreckRelease, ribbonPages) are gone.
@@ -30,6 +30,7 @@ local DEFAULTS = {
     converterGear = true,
     parrySprites = true,
     repairParts = true,
+    tntLeftovers = true,
     debug = false,
 }
 

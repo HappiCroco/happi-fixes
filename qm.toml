@@ -2,7 +2,7 @@
 # happiTweaks on 2026-12-08; needs no other mod. Loads before classicSpecialists, which wraps
 # savedByCover and findValidSiggy on top of ours.
 [manifest]
-version = "1.5.0"
+version = "1.6.0"
 priority = 3
 
 [publish]
@@ -69,6 +69,12 @@ before = "main.lua"
 name = "includes/mods/happiFixes/repairParts"
 
 [[patches]]
+[patches.module]
+source = "script_tntLeftovers.lua"
+before = "main.lua"
+name = "includes/mods/happiFixes/tntLeftovers"
+
+[[patches]]
 [patches.copy]
 target = "main.lua"
 position = "append"
@@ -82,6 +88,7 @@ require("includes/mods/happiFixes/melee")
 require("includes/mods/happiFixes/parrySprites")
 require("includes/mods/happiFixes/treeGhosts")
 require("includes/mods/happiFixes/repairParts")
+require("includes/mods/happiFixes/tntLeftovers")
 '''
 
 # ---------------------------------------------------------------------------
